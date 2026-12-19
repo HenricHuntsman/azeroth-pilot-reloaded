@@ -22,6 +22,23 @@ jobs:
       contents: read
 
     steps:
+      - name: Check notification configuration
+        shell: bash
+        env:
+          HAS_CURSEFORGE: ${{ secrets.CF_API_KEY != '' }}
+          HAS_DISCORD: ${{ secrets.DISCORD_LOCALES_WEBHOOK != '' }}
+        run: |
+          missing=0
+          if [[ "$HAS_CURSEFORGE" != true ]]; then
+            echo "::error::CF_API_KEY is missing. Configure a CurseForge key with localization export access."
+            missing=1
+          fi
+          if [[ "$HAS_DISCORD" != true ]]; then
+            echo "::error::DISCORD_LOCALES_WEBHOOK is missing. No notification state will be saved."
+            missing=1
+          fi
+          exit "$missing"
+
       # -------------------------------------------------------------------
       # Checkout repository
       # -------------------------------------------------------------------
